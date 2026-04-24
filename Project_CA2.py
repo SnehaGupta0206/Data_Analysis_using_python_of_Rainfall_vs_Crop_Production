@@ -13,6 +13,7 @@ import seaborn as sns
 
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import r2_score, mean_squared_error
 
@@ -329,6 +330,30 @@ scaler = StandardScaler()
 X_train = scaler.fit_transform(X_train)
 X_test = scaler.transform(X_test)
 
+#Linear Regression model
+lr = LinearRegression()
+lr.fit(X_train, y_train)
+
+y_pred_lr = lr.predict(X_test)
+
+y_test_actual = np.expm1(y_test)
+y_pred_lr_actual = np.expm1(y_pred_lr)
+
+sorted_idx = np.argsort(y_test_actual)
+
+plt.figure()
+plt.plot(y_test_actual[sorted_idx], label="Actual", color='blue')
+plt.plot(y_pred_lr_actual[sorted_idx], label="Predicted", color='red')
+plt.legend()
+plt.title("Linear Regression: Actual vs Predicted")
+plt.xlabel("Samples")
+plt.ylabel("Production")
+plt.show()
+
+print("Linear Regression R2:", r2_score(y_test_actual, y_pred_lr_actual))
+print("Linear Regression RMSE:", np.sqrt(mean_squared_error(y_test_actual, y_pred_lr_actual)))
+
+#Random Forest Regression
 model = RandomForestRegressor(
     n_estimators=100,
     max_depth=10,
